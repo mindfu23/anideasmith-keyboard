@@ -1,3 +1,42 @@
+# AnIdeaSmith Keyboard
+
+Welcome to my Android Keyboard. I have forked this version from the excellent open source Android keyboard project  [HeliBoard](https://github.com/HeliBorg/HeliBoard). My overall goal is to further remove some aspects of standard Android keyboards that I've found quite annoying, and add in some missing features I've wanted for a while now.
+
+Probably the largest difference has been optimizing this keyboard to help speech-to-text dictation. This includes the new feature of being able to talk as long as you want without the dictation stopping, and also being able to edit text while you dictate. The keyboard stays on screen so you can keep typing and correcting.
+
+**[Download the latest APK](https://github.com/mindfu23/anideasmith-keyboard/releases/latest)**
+
+### New features of the AnIdeaSmith keyboard
+
+Here are the main specific items this keyboard adds.
+
+- **Two microphone keys.** The plain mic key dictates one thought and stops when you type or leave the field. The long-form key keeps listening through pauses, for writing longer text.
+- **Text streams in as you speak**, a few words at a time, in messaging apps (Facebook Messenger, Chomp) as well as editors (Obsidian).
+- **Where speech goes is your choice:** Prefer on-device (default), On-device only (speech never leaves the phone), or Auto. You can also select any installed speech engine on the phone.
+- **Punctuation your way:** automatic punctuation from the speech engine, or say it yourself ("comma", "period", "new line", "indent", "smiley face", …).
+- **Capitals where you want them**: You can have speech recognition systems add them only after a sentence end, or for words the dictionaries know as names.
+- **Word selection:** select a word to get alternatives, including the same word in other capitalizations.
+- **A Tab key for the toolbar** (with Shift+Tab)
+- An optional **wider space bar**.
+
+### Upcoming features
+The next planned feature for this keyboard will be expanded swappable dictionary use. Users can use the keyboard to create and select different dictionaries for different uses, to aid dictation for different subjects, stories with unusual character names, and other purposes.
+
+### Installing
+
+1. On your phone, download the APK from the [latest release](https://github.com/mindfu23/anideasmith-keyboard/releases/latest). 
+2. Allow your browser to install it. Play Protect may warn about an unrecognised app.
+3. Turn on **AnIdeaSmith Keyboard** in Settings → System → Keyboard → On-screen keyboard (the path varies by phone), then pick it with the keyboard switcher.
+4. For dictation: open the keyboard's settings → **Dictation** → turn on **Keep keyboard visible** and allow the microphone.
+
+The keyboard installs as its own app, alongside Gboard or any other keyboards you may have installed. The keyboard without dictation features will work on Android 5 or later. To use on-device dictation, you need Android 12 or later. Developed and tested on a Galaxy S24 (Android 16). 
+
+Updates are not automatic: download new releases, or follow this repo with [Obtainium](https://github.com/ImranR98/Obtainium).
+
+Same licence as HeliBoard (GPL-3.0). All credit for the keyboard itself goes to HeliBoard and its contributors. **The rest of this page is HeliBoard's own README; its download buttons are for HeliBoard, not this fork.**
+
+---
+
 > ## AnIdeaSmith Keyboard — a fork of HeliBoard
 >
 > This is a personal fork of [HeliBorg/HeliBoard](https://github.com/HeliBorg/HeliBoard) by

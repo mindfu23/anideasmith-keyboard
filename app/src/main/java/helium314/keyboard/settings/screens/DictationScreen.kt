@@ -43,6 +43,13 @@ import helium314.keyboard.latin.voice.RecognitionMode
 import helium314.keyboard.latin.voice.VoiceSessionPolicy.ShortFormKeyGroup
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import helium314.keyboard.settings.dialogs.InfoDialog
 import helium314.keyboard.settings.dialogs.MultiListPickerDialog
 import helium314.keyboard.settings.preferences.ListPreference
 import helium314.keyboard.settings.preferences.Preference
@@ -176,9 +183,25 @@ fun createDictationSettings(context: Context) = listOf(
         R.string.voice_input_spoken_punctuation, R.string.voice_input_spoken_punctuation_summary
     ) { setting ->
         val ctx = LocalContext.current
-        SwitchPreference(setting, Defaults.PREF_VOICE_INPUT_SPOKEN_PUNCTUATION) { on ->
-            if (on) ctx.prefs().edit { putBoolean(Settings.PREF_VOICE_INPUT_AUTO_PUNCTUATION, false) }
+        var showOptions by remember { mutableStateOf(false) }
+        // the command list is long, so it lives in a pop-up behind an "Options" link (user's call,
+        // 2026-11-28) rather than in the description
+        Column {
+            SwitchPreference(setting, Defaults.PREF_VOICE_INPUT_SPOKEN_PUNCTUATION) { on ->
+                if (on) ctx.prefs().edit { putBoolean(Settings.PREF_VOICE_INPUT_AUTO_PUNCTUATION, false) }
+            }
+            Text(
+                text = stringResource(R.string.voice_input_spoken_punctuation_options_link),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium,
+                textDecoration = TextDecoration.Underline,
+                modifier = Modifier
+                    .clickable { showOptions = true }
+                    .padding(start = 12.dp, end = 12.dp, bottom = 10.dp)
+            )
         }
+        if (showOptions)
+            InfoDialog(stringResource(R.string.voice_input_spoken_punctuation_options)) { showOptions = false }
     },
     Setting(context, Settings.PREF_VOICE_INPUT_SENTENCE_CAPS,
         R.string.voice_input_sentence_caps, R.string.voice_input_sentence_caps_summary

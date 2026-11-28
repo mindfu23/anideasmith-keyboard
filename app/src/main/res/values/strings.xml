@@ -819,9 +819,9 @@ New dictionary:
     <!-- preference title for saving the log to a file -->
     <string name="save_log">Save log</string>
     <!-- Option next to "save_log", allowing the saved log to include dictated text. -->
-    <string name="log_dictated_text">Include dictated text</string>
+    <string name="log_dictated_text">Log dictation text</string>
     <!-- Description for "log_dictated_text". Turns itself off again whenever the keyboard starts. -->
-    <string name="log_dictated_text_summary">Saves text that is being dictated and entered along with the log for better troubleshooting. Must be re-enabled.</string>
+    <string name="log_dictated_text_summary">Saves dictated text to log for debugging and troubleshooting. Off by default, must be re-enabled every time keyboard is started.</string>
     <!-- license for about screen-->
     <string name="license">Open-source license</string>
     <!-- license link for about screen-->
@@ -1049,7 +1049,11 @@ New dictionary:
     <!-- Switch for punctuation typed only where the user speaks its name -->
     <string name="voice_input_spoken_punctuation">Spoken punctuation only</string>
     <!-- Description for "voice_input_spoken_punctuation" option. -->
-    <string name="voice_input_spoken_punctuation_summary">User directly dictates punctuation. Toggles automatic punctuation off. Options include speaking \"comma\", \"period\", \"question mark\", \"exclamation point\", \"open quotes\", \"close quotes\", \"new line\", \"indent\", \"outdent\", \"smiley face\". Say \"literal word\" for the full text instead of the punctuation.</string>
+    <string name="voice_input_spoken_punctuation_summary">User directly dictates punctuation. Toggles automatic punctuation off.</string>
+    <!-- Link under "voice_input_spoken_punctuation" that opens the list of spoken commands -->
+    <string name="voice_input_spoken_punctuation_options_link">Options</string>
+    <!-- Pop-up listing every spoken punctuation command; keep in step with SpokenPunctuation.kt -->
+    <string name="voice_input_spoken_punctuation_options">Say these words to insert punctuation:\n\n\"comma\" ,\n\"period\" or \"full stop\" .\n\"question mark\" ?\n\"exclamation point\" or \"exclamation mark\" !\n\"colon\" :\n\"semicolon\" ;\n\"open quotes\" and \"close quotes\" \"\n\"new line\" starts a new line\n\"indent\" and \"outdent\" move the line in or out\n\"smiley face\" :-)\n\nSay \"literal word\" for the full text instead of the punctuation.</string>
     <!-- Switch to prefer speech recognition that runs on the device -->
     <string name="voice_input_prefer_offline">On-device recognition</string>
     <!-- Description for "voice_input_prefer_offline" option. -->
@@ -1116,9 +1120,9 @@ New dictionary:
     <!-- Section heading on the dictation screen: logging for diagnosing dictation problems -->
     <string name="settings_category_voice_troubleshooting">Troubleshooting</string>
     <!-- Switch allowing typing while dictation is still running -->
-    <string name="voice_input_keep_typing">Keep dictating while typing</string>
+    <string name="voice_input_keep_typing">Keep dictation on while typing</string>
     <!-- Description for "voice_input_keep_typing" option. -->
-    <string name="voice_input_keep_typing_summary">Long-form dictation only. Typing, gesture typing and moving the cursor no longer stop it. The plain microphone key always stops when you type or leave the field.</string>
+    <string name="voice_input_keep_typing_summary">You can enter text and move the cursor while long-form dictation is active.</string>
     <!-- Message shown when dictation ended without recognising anything -->
     <string name="voice_input_no_speech">No speech recognised</string>
 

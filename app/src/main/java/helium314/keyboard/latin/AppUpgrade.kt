@@ -42,6 +42,7 @@ import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.protectedPrefs
 import helium314.keyboard.latin.utils.upgradeToolbarPrefs
 import helium314.keyboard.latin.utils.writeCustomKeyCodes
+import helium314.keyboard.latin.voice.RecognitionMode
 import helium314.keyboard.settings.screens.colorPrefsAndResIds
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -726,6 +727,17 @@ private object AppUpgrade {
                     putInt(Settings.PREF_DELETE_SWIPE, if (old) 1 else 0)
                     remove("delete_swipe")
                 }
+            }
+        }
+        // LOCAL ONLY (drop before upstream PR): the on-device switch became a three-way choice.
+        // A switch nobody touched is not stored, and the new default is what it did, so only a
+        // stored value needs carrying over.
+        if (oldVersion < 4351 && prefs.contains(Settings.PREF_VOICE_INPUT_PREFER_OFFLINE)) {
+            val mode = RecognitionMode.fromOldSwitch(
+                prefs.getBoolean(Settings.PREF_VOICE_INPUT_PREFER_OFFLINE, true))
+            prefs.edit {
+                putString(Settings.PREF_VOICE_INPUT_RECOGNITION, mode.prefValue)
+                remove(Settings.PREF_VOICE_INPUT_PREFER_OFFLINE)
             }
         }
         upgradeToolbarPrefs(prefs)

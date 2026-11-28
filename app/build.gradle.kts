@@ -26,8 +26,8 @@ android {
         // LOCAL-ONLY: our own version line, ahead of upstream's. Bump when adding a toolbar key
         // or shipping a build — checkVersionUpgrade compares BuildConfig.VERSION_CODE with the
         // stored one and runs upgradeToolbarPrefs, which is how new keys reach existing installs.
-        versionCode = 4350
-        versionName = "4.3-beta2-anideasmith.5"
+        versionCode = 4351
+        versionName = "4.3-beta2-anideasmith.6"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))

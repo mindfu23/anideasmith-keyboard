@@ -26,10 +26,12 @@ class VoiceSessionPolicyTest {
         isActive: Boolean = true,
         consecutiveErrors: Int = 0,
         usingOnDevice: Boolean = false,
-        retriedOnline: Boolean = false
+        retriedOnline: Boolean = false,
+        mayGoOnline: Boolean = true
     ) = VoiceSessionPolicy.onError(
         error = error, cancelling = cancelling, isActive = isActive,
-        consecutiveErrors = consecutiveErrors, usingOnDevice = usingOnDevice, retriedOnline = retriedOnline
+        consecutiveErrors = consecutiveErrors, usingOnDevice = usingOnDevice, retriedOnline = retriedOnline,
+        mayGoOnline = mayGoOnline
     )
 
     // --- restart loop, the basis of continuous dictation -------------------------------------
@@ -87,6 +89,40 @@ class VoiceSessionPolicyTest {
             ErrorAction.TERMINAL,
             onError(SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE, usingOnDevice = false)
         )
+    }
+
+    @Test fun onDeviceOnlyNeverFallsBackToTheServer() {
+        assertEquals(
+            ErrorAction.TERMINAL,
+            onError(SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE, usingOnDevice = true, mayGoOnline = false)
+        )
+        assertEquals(
+            ErrorAction.TERMINAL,
+            onError(SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, usingOnDevice = true, mayGoOnline = false)
+        )
+    }
+
+    // --- where speech may go ------------------------------------------------------------------
+
+    @Test fun recognitionModesPromiseWhatTheirNamesSay() {
+        val only = RecognitionMode.ON_DEVICE_ONLY
+        val prefer = RecognitionMode.PREFER_ON_DEVICE
+        val auto = RecognitionMode.AUTO
+        assertFalse(only.mayGoOnline); assertTrue(only.asksOnDevice); assertFalse(only.usesChosenEngine)
+        assertTrue(prefer.mayGoOnline); assertTrue(prefer.asksOnDevice); assertTrue(prefer.usesChosenEngine)
+        assertTrue(auto.mayGoOnline); assertFalse(auto.asksOnDevice); assertTrue(auto.usesChosenEngine)
+    }
+
+    @Test fun recognitionModeReadsItsOwnValuesAndDefaultsToPrefer() {
+        for (mode in RecognitionMode.entries)
+            assertEquals(mode, RecognitionMode.parse(mode.prefValue))
+        assertEquals(RecognitionMode.PREFER_ON_DEVICE, RecognitionMode.parse(null))
+        assertEquals(RecognitionMode.PREFER_ON_DEVICE, RecognitionMode.parse("nonsense"))
+    }
+
+    @Test fun theOldSwitchCarriesOverToWhatItDid() {
+        assertEquals(RecognitionMode.PREFER_ON_DEVICE, RecognitionMode.fromOldSwitch(true))
+        assertEquals(RecognitionMode.AUTO, RecognitionMode.fromOldSwitch(false))
     }
 
     // --- the double-final race, i.e. the spoken "period" bug ----------------------------------

@@ -150,7 +150,9 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_VOICE_INPUT_AUTO_PUNCTUATION = "voice_input_auto_punctuation";
     public static final String PREF_VOICE_INPUT_SPOKEN_PUNCTUATION = "voice_input_spoken_punctuation";
     public static final String PREF_VOICE_INPUT_SENTENCE_CAPS = "voice_input_sentence_caps";
+    /** Old on/off switch, read only to carry its value into PREF_VOICE_INPUT_RECOGNITION (AppUpgrade, 4351). */
     public static final String PREF_VOICE_INPUT_PREFER_OFFLINE = "voice_input_prefer_offline";
+    public static final String PREF_VOICE_INPUT_RECOGNITION = "voice_input_recognition";
     public static final String PREF_VOICE_INPUT_SERVICE = "voice_input_service";
     public static final String PREF_VOICE_INPUT_KEEP_TYPING = "voice_input_keep_typing";
     public static final String PREF_VOICE_INPUT_LONG_FORM_BEEPS = "voice_input_long_form_beeps";

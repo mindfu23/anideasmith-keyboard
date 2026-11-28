@@ -37,6 +37,7 @@ import helium314.keyboard.latin.utils.ScriptUtils;
 import helium314.keyboard.latin.utils.SubtypeSettings;
 import helium314.keyboard.latin.utils.SubtypeUtilsKt;
 import helium314.keyboard.latin.utils.ToolbarMode;
+import helium314.keyboard.latin.voice.RecognitionMode;
 import helium314.keyboard.latin.voice.VoiceSessionPolicy;
 
 import java.util.EnumSet;
@@ -135,7 +136,7 @@ public class SettingsValues {
     public final boolean mVoiceInputSpokenPunctuation;
     // capitals only after punctuation or from the dictionary, whoever is placing the punctuation
     public final boolean mVoiceInputSentenceCaps;
-    public final boolean mVoiceInputPreferOffline;
+    public final RecognitionMode mVoiceInputRecognition;
     /** Whether the log may record dictated text. Off unless the user turns it on to report a bug. */
     public final boolean mVoiceInputLogText;
     public final String mVoiceInputService;
@@ -242,7 +243,8 @@ public class SettingsValues {
         mVoiceInputAutoPunctuation = prefs.getBoolean(Settings.PREF_VOICE_INPUT_AUTO_PUNCTUATION, Defaults.PREF_VOICE_INPUT_AUTO_PUNCTUATION);
         mVoiceInputSpokenPunctuation = prefs.getBoolean(Settings.PREF_VOICE_INPUT_SPOKEN_PUNCTUATION, Defaults.PREF_VOICE_INPUT_SPOKEN_PUNCTUATION);
         mVoiceInputSentenceCaps = prefs.getBoolean(Settings.PREF_VOICE_INPUT_SENTENCE_CAPS, Defaults.PREF_VOICE_INPUT_SENTENCE_CAPS);
-        mVoiceInputPreferOffline = prefs.getBoolean(Settings.PREF_VOICE_INPUT_PREFER_OFFLINE, Defaults.PREF_VOICE_INPUT_PREFER_OFFLINE);
+        mVoiceInputRecognition = RecognitionMode.Companion.parse(
+                prefs.getString(Settings.PREF_VOICE_INPUT_RECOGNITION, Defaults.PREF_VOICE_INPUT_RECOGNITION));
         mVoiceInputService = prefs.getString(Settings.PREF_VOICE_INPUT_SERVICE, Defaults.PREF_VOICE_INPUT_SERVICE);
         mVoiceInputKeepTyping = prefs.getBoolean(Settings.PREF_VOICE_INPUT_KEEP_TYPING, Defaults.PREF_VOICE_INPUT_KEEP_TYPING);
         mVoiceInputLongFormBeeps = prefs.getBoolean(Settings.PREF_VOICE_INPUT_LONG_FORM_BEEPS, Defaults.PREF_VOICE_INPUT_LONG_FORM_BEEPS);

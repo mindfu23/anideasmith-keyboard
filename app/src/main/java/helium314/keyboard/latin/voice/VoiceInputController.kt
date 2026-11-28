@@ -76,6 +76,12 @@ class VoiceInputController(private val context: Context, private val listener: L
     /** Kept so the retry can rebuild the same request against the general recognizer. */
     private var currentLocale: Locale? = null
 
+    /** Where speech may go this session; see [RecognitionMode]. */
+    private var mode = RecognitionMode.PREFER_ON_DEVICE
+
+    /** Whether the running attempt asked for on-device, kept so a rebuild asks the same. */
+    private var attemptingOnDevice = true
+
     /** Punctuation and capitalisation from the engine (API 33+). */
     private var autoPunctuation = true
 
@@ -125,9 +131,10 @@ class VoiceInputController(private val context: Context, private val listener: L
     private var segmented = false
 
     fun start(
-        locale: Locale?, preferOffline: Boolean, autoPunctuation: Boolean, service: String?,
+        locale: Locale?, mode: RecognitionMode, autoPunctuation: Boolean, service: String?,
         longForm: Boolean = false
     ) {
+        this.mode = mode
         retriedOnline = false
         consecutiveErrors = 0
         clientErrors = 0
@@ -139,10 +146,14 @@ class VoiceInputController(private val context: Context, private val listener: L
         this.serviceComponent = service?.takeIf { it.isNotEmpty() && !UnavailableEngines.isUnavailable(it) }
         this.longForm = longForm
         lastResultAt = SystemClock.uptimeMillis()
-        startInternal(locale, preferOffline)
+        startInternal(locale, mode.asksOnDevice)
     }
 
-    private fun startInternal(locale: Locale?, preferOffline: Boolean) {
+    /**
+     * @param attemptOnDevice whether to try the on-device recogniser and ask for on-device
+     *   recognition; false for AUTO and for the one fallback PREFER_ON_DEVICE allows
+     */
+    private fun startInternal(locale: Locale?, attemptOnDevice: Boolean) {
         if (isActive) {
             Log.i(TAG, "start() while already active, ignoring")
             return
@@ -154,15 +165,22 @@ class VoiceInputController(private val context: Context, private val listener: L
         }
         if (DebugFlags.DEBUG_ENABLED) logResolvedService()
 
-        // An explicitly chosen engine wins over the on-device preference: the on-device factory
-        // takes no component, so honouring both is not possible.
-        val chosen = serviceComponent?.let { ComponentName.unflattenFromString(it) }
+        // The on-device factory takes no component, so a chosen engine can only be the fallback:
+        // used directly in AUTO, after on-device fails in PREFER_ON_DEVICE, never in ON_DEVICE_ONLY.
+        // Until 2026-11-28 a chosen engine silently overrode the on-device preference.
+        val chosen = serviceComponent?.takeIf { mode.usesChosenEngine }?.let { ComponentName.unflattenFromString(it) }
         // createOnDeviceSpeechRecognizer exists from API 31, but isOnDeviceRecognitionAvailable
         // only from 33 — on 31/32 there is nothing to ask, so just try it.
-        val onDevice = chosen == null && preferOffline && when {
+        val onDevice = attemptOnDevice && when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> true
             else -> false
+        }
+        if (!onDevice && !mode.mayGoOnline) {
+            // no on-device recogniser at all, and nothing else is allowed to hear this
+            Log.w(TAG, "on-device recognition unavailable, and the mode allows nothing else")
+            listener.onVoiceInputError(ERROR_ON_DEVICE_UNAVAILABLE)
+            return
         }
         val r = try {
             when {
@@ -179,16 +197,17 @@ class VoiceInputController(private val context: Context, private val listener: L
         r.setRecognitionListener(recognitionListener)
         recognizer = r
         usingOnDevice = onDevice
+        attemptingOnDevice = attemptOnDevice
         currentLocale = locale
 
-        val intent = buildIntent(locale, preferOffline)
+        val intent = buildIntent(locale, attemptOnDevice)
         currentIntent = intent
         // What was asked for, so a log can be read against the request rather than guessed at.
         // EXTRA_ENABLE_FORMATTING is the one that decides whether the engine punctuates and
         // capitalises by itself, which is the difference between text to correct and text to leave.
         if (DebugFlags.DEBUG_ENABLED)
             Log.i(TAG, "asked for: formatting=${intent.hasExtra(RecognizerIntent.EXTRA_ENABLE_FORMATTING)}"
-                    + ", preferOffline=$preferOffline, autoPunctuation=$autoPunctuation"
+                    + ", mode=$mode, preferOffline=$attemptOnDevice, autoPunctuation=$autoPunctuation"
                     + ", longForm=$longForm, segmented=${intent.hasExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION)}")
         if (DebugFlags.DEBUG_ENABLED && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
             logRecognitionSupport(r, intent)
@@ -256,9 +275,9 @@ class VoiceInputController(private val context: Context, private val listener: L
         currentIntent = null
         listener.onVoiceInputEngineWedged(true)
         val locale = currentLocale
-        // the resolved choice, not the original preference — whichever engine we were on is the
+        // the resolved choice, not the original preference — whichever request we were on is the
         // one to rebuild, and the on-device fallback has already been decided by this point
-        val onDevice = usingOnDevice
+        val onDevice = attemptingOnDevice
         handler.postDelayed({
             if (!recoveryPending) return@postDelayed // stopped or cancelled during the pause
             recoveryPending = false
@@ -418,7 +437,8 @@ class VoiceInputController(private val context: Context, private val listener: L
                 msSinceLastResult =
                     if (longForm) SystemClock.uptimeMillis() - lastResultAt else 0,
                 instantErrors = instantErrors,
-                recoveries = recoveries
+                recoveries = recoveries,
+                mayGoOnline = mode.mayGoOnline
             )
             if (action == VoiceSessionPolicy.ErrorAction.IGNORE) return
             if (action == VoiceSessionPolicy.ErrorAction.RESTART) {
@@ -448,7 +468,11 @@ class VoiceInputController(private val context: Context, private val listener: L
                 startInternal(currentLocale, false)
                 return
             }
-            if (wedged) listener.onVoiceInputEngineWedged(false) else listener.onVoiceInputError(error)
+            // ON_DEVICE_ONLY has no fallback, so say why in its own terms: the language is missing
+            // on the phone, not unavailable everywhere
+            val reported = if (!mode.mayGoOnline && usingOnDevice && VoiceSessionPolicy.isLanguageUnavailable(error))
+                ERROR_ON_DEVICE_UNAVAILABLE else error
+            if (wedged) listener.onVoiceInputEngineWedged(false) else listener.onVoiceInputError(reported)
             // every terminal path ends with onVoiceInputStopped, so the IME has exactly one place
             // to close the composing span
             listener.onVoiceInputStopped()
@@ -546,6 +570,12 @@ class VoiceInputController(private val context: Context, private val listener: L
          */
         private const val LONG_FORM_SILENCE_MS = 30_000
 
+        /**
+         * Not a SpeechRecognizer code: on-device recognition cannot serve this language (or the
+         * phone has none), and "On-device only" forbids anything else.
+         */
+        const val ERROR_ON_DEVICE_UNAVAILABLE = -1001
+
         fun errorName(error: Int) = when (error) {
             SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "ERROR_NETWORK_TIMEOUT"
             SpeechRecognizer.ERROR_NETWORK -> "ERROR_NETWORK"
@@ -561,6 +591,7 @@ class VoiceInputController(private val context: Context, private val listener: L
             SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED -> "ERROR_LANGUAGE_NOT_SUPPORTED"
             SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> "ERROR_LANGUAGE_UNAVAILABLE"
             SpeechRecognizer.ERROR_CANNOT_CHECK_SUPPORT -> "ERROR_CANNOT_CHECK_SUPPORT"
+            ERROR_ON_DEVICE_UNAVAILABLE -> "ERROR_ON_DEVICE_UNAVAILABLE"
             else -> "unknown error $error"
         }
     }

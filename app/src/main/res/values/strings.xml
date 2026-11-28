@@ -1054,6 +1054,19 @@ New dictionary:
     <string name="voice_input_prefer_offline">On-device recognition</string>
     <!-- Description for "voice_input_prefer_offline" option. -->
     <string name="voice_input_prefer_offline_summary">You can set on-device speech recognition. Note that using Auto mode turns off automatic punctuation.</string>
+    <!-- Choices for "voice_input_prefer_offline": where speech is recognised -->
+    <string name="voice_input_recognition_on_device_only">On-device only</string>
+    <string name="voice_input_recognition_on_device_only_note">Speech is never sent to an external speech service. Requires the language to already be downloaded.</string>
+    <string name="voice_input_recognition_prefer_on_device">Prefer on-device</string>
+    <string name="voice_input_recognition_prefer_on_device_note">Processes speech locally when possible, otherwise uses the selected speech service, without automatic punctuation.</string>
+    <string name="voice_input_recognition_auto">Auto</string>
+    <string name="voice_input_recognition_auto_note">Speech service may still process locally, for example when the network is not available. No automatic punctuation.</string>
+    <!-- Shown under "voice_input_service" while recognition is set to on-device only -->
+    <string name="voice_input_service_not_used">Not used with On-device only</string>
+    <!-- Short space bar message: on-device only is chosen, and the phone cannot recognise this language on-device -->
+    <string name="voice_input_error_on_device_language">Language not downloaded for on-device</string>
+    <!-- Longer message for the same, shown when no keyboard is on screen -->
+    <string name="voice_input_on_device_unavailable">On-device recognition is not available for this language. Download it in the speech service\'s settings, or choose Prefer on-device.</string>
     <!-- Setting to choose which installed app performs speech recognition -->
     <string name="voice_input_service">Speech recognition service</string>
     <!-- List entry leaving the choice of speech recognition service to the system -->

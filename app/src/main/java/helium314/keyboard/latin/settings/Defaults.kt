@@ -145,7 +145,8 @@ object Defaults {
     const val PREF_VOICE_INPUT_AUTO_PUNCTUATION = true
     const val PREF_VOICE_INPUT_SPOKEN_PUNCTUATION = false
     const val PREF_VOICE_INPUT_SENTENCE_CAPS = false
-    const val PREF_VOICE_INPUT_PREFER_OFFLINE = true
+    // what the old "Prefer on-device" switch did by default, so an untouched install keeps it
+    const val PREF_VOICE_INPUT_RECOGNITION = "prefer_on_device"
     const val PREF_VOICE_INPUT_SERVICE = ""
     const val PREF_VOICE_INPUT_KEEP_TYPING = false
     const val PREF_VOICE_INPUT_SHORT_FORM_KEEP_ON_TAB = true

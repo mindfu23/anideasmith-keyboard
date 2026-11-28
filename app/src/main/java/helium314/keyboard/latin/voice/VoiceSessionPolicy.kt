@@ -251,7 +251,8 @@ internal object VoiceSessionPolicy {
         clientErrors: Int = 0,
         msSinceLastResult: Long = 0,
         instantErrors: Int = 0,
-        recoveries: Int = 0
+        recoveries: Int = 0,
+        mayGoOnline: Boolean = true
     ): ErrorAction = when {
         cancelling -> ErrorAction.IGNORE
         // nothing recognised for a long time: the session has been forgotten, not paused
@@ -264,7 +265,7 @@ internal object VoiceSessionPolicy {
         isActive && isRestartable(error) && consecutiveErrors < maxConsecutiveErrors -> ErrorAction.RESTART
         // transient: the engine was asked to listen again too soon, not a broken session
         isActive && error == SpeechRecognizer.ERROR_CLIENT && clientErrors < MAX_CLIENT_ERRORS -> ErrorAction.RESTART
-        isActive && usingOnDevice && !retriedOnline && isLanguageUnavailable(error) -> ErrorAction.RETRY_ONLINE
+        isActive && usingOnDevice && !retriedOnline && mayGoOnline && isLanguageUnavailable(error) -> ErrorAction.RETRY_ONLINE
         else -> ErrorAction.TERMINAL
     }
 

@@ -39,7 +39,10 @@ import helium314.keyboard.settings.SettingsWithoutKey
 import helium314.keyboard.settings.initPreview
 import androidx.compose.material3.Text
 import helium314.keyboard.latin.voice.UnavailableEngines
+import helium314.keyboard.latin.voice.RecognitionMode
 import helium314.keyboard.latin.voice.VoiceSessionPolicy.ShortFormKeyGroup
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import helium314.keyboard.settings.dialogs.MultiListPickerDialog
 import helium314.keyboard.settings.preferences.ListPreference
 import helium314.keyboard.settings.preferences.Preference
@@ -74,7 +77,7 @@ fun DictationScreen(
         if (inlineVoiceInput) Settings.PREF_VOICE_INPUT_LONG_FORM_BEEPS else null,
         if (inlineVoiceInput) R.string.settings_category_voice_recognition else null,
         if (inlineVoiceInput && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-            Settings.PREF_VOICE_INPUT_PREFER_OFFLINE else null,
+            Settings.PREF_VOICE_INPUT_RECOGNITION else null,
         if (inlineVoiceInput) Settings.PREF_VOICE_INPUT_SERVICE else null,
         R.string.settings_category_voice_troubleshooting,
         DebugSettings.PREF_LOG_DICTATED_TEXT,
@@ -163,7 +166,9 @@ fun createDictationSettings(context: Context) = listOf(
         SwitchPreference(setting, Defaults.PREF_VOICE_INPUT_AUTO_PUNCTUATION) { on ->
             if (on) ctx.prefs().edit {
                 putBoolean(Settings.PREF_VOICE_INPUT_SPOKEN_PUNCTUATION, false)
-                putBoolean(Settings.PREF_VOICE_INPUT_PREFER_OFFLINE, true)
+                // Auto never asks for on-device, so it cannot punctuate; the other two can
+                if (recognitionMode(ctx) == RecognitionMode.AUTO)
+                    putString(Settings.PREF_VOICE_INPUT_RECOGNITION, RecognitionMode.PREFER_ON_DEVICE.prefValue)
             }
         }
     },
@@ -178,13 +183,19 @@ fun createDictationSettings(context: Context) = listOf(
     Setting(context, Settings.PREF_VOICE_INPUT_SENTENCE_CAPS,
         R.string.voice_input_sentence_caps, R.string.voice_input_sentence_caps_summary
     ) { SwitchPreference(it, Defaults.PREF_VOICE_INPUT_SENTENCE_CAPS) },
-    Setting(context, Settings.PREF_VOICE_INPUT_PREFER_OFFLINE,
+    Setting(context, Settings.PREF_VOICE_INPUT_RECOGNITION,
         R.string.voice_input_prefer_offline, R.string.voice_input_prefer_offline_summary
     ) { setting ->
         val ctx = LocalContext.current
-        // the other half of the link above: off would leave automatic punctuation on but inert
-        SwitchPreference(setting, Defaults.PREF_VOICE_INPUT_PREFER_OFFLINE) { on ->
-            if (!on) ctx.prefs().edit { putBoolean(Settings.PREF_VOICE_INPUT_AUTO_PUNCTUATION, false) }
+        val items = RecognitionMode.entries.map { stringResource(it.labelRes()) to it.prefValue }
+        val notes = RecognitionMode.entries.associate { it.prefValue to stringResource(it.noteRes()) }
+        ListPreference(setting, items, Defaults.PREF_VOICE_INPUT_RECOGNITION,
+            getItemNote = { notes[it.second] },
+            description = stringResource(R.string.voice_input_prefer_offline_summary)
+        ) { value ->
+            // the other half of the link above: Auto would leave automatic punctuation on but inert
+            if (RecognitionMode.parse(value) == RecognitionMode.AUTO)
+                ctx.prefs().edit { putBoolean(Settings.PREF_VOICE_INPUT_AUTO_PUNCTUATION, false) }
         }
     },
     Setting(context, Settings.PREF_VOICE_INPUT_SERVICE, R.string.voice_input_service) { setting ->
@@ -198,6 +209,16 @@ fun createDictationSettings(context: Context) = listOf(
                     val label = info.serviceInfo.applicationInfo.loadLabel(pm).toString()
                     label to ComponentName(info.serviceInfo.packageName, info.serviceInfo.name).flattenToString()
                 }
+        }
+        // On-device only never uses a chosen engine, so the list is shown but has nothing to decide
+        if (!recognitionMode(ctx).usesChosenEngine) {
+            Preference(
+                name = setting.title,
+                description = stringResource(R.string.voice_input_service_not_used),
+                onClick = { },
+                modifier = Modifier.alpha(0.38f)
+            )
+            return@Setting
         }
         val unavailableNote = stringResource(R.string.voice_input_service_unavailable)
         ListPreference(setting, services, Defaults.PREF_VOICE_INPUT_SERVICE,
@@ -221,6 +242,21 @@ private fun Preview() {
             DictationScreen { }
         }
     }
+}
+
+private fun recognitionMode(context: Context) = RecognitionMode.parse(
+    context.prefs().getString(Settings.PREF_VOICE_INPUT_RECOGNITION, Defaults.PREF_VOICE_INPUT_RECOGNITION))
+
+private fun RecognitionMode.labelRes() = when (this) {
+    RecognitionMode.ON_DEVICE_ONLY -> R.string.voice_input_recognition_on_device_only
+    RecognitionMode.PREFER_ON_DEVICE -> R.string.voice_input_recognition_prefer_on_device
+    RecognitionMode.AUTO -> R.string.voice_input_recognition_auto
+}
+
+private fun RecognitionMode.noteRes() = when (this) {
+    RecognitionMode.ON_DEVICE_ONLY -> R.string.voice_input_recognition_on_device_only_note
+    RecognitionMode.PREFER_ON_DEVICE -> R.string.voice_input_recognition_prefer_on_device_note
+    RecognitionMode.AUTO -> R.string.voice_input_recognition_auto_note
 }
 
 private fun ShortFormKeyGroup.labelRes() = when (this) {

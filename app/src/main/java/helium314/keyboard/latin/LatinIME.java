@@ -1584,7 +1584,7 @@ public class LatinIME extends InputMethodService implements
         // before start: the first ping is the one startListening plays
         if (forceLongForm && !settingsValues.mVoiceInputLongFormBeeps) mNotificationSoundMute.mute();
         mVoiceInputController.start(mRichImm.getCurrentSubtypeLocale(),
-                settingsValues.mVoiceInputPreferOffline,
+                settingsValues.mVoiceInputRecognition,
                 // Spoken punctuation asks the engine for raw words and does the marks itself, so it
                 // has to stop the engine adding its own. Measured: with formatting on, 34 of 34
                 // finals carried punctuation nobody asked for and the spoken words came through as
@@ -2333,6 +2333,12 @@ public class LatinIME extends InputMethodService implements
                 case SpeechRecognizer.ERROR_CLIENT:
                     showDictationError(R.string.voice_input_error_no_engine,
                             R.string.voice_input_not_available, longForm);
+                    break;
+                case VoiceInputController.ERROR_ON_DEVICE_UNAVAILABLE:
+                    // "On-device only" with nothing on the phone for this language: say what to
+                    // download, rather than the bare "language not available"
+                    showDictationError(R.string.voice_input_error_on_device_language,
+                            R.string.voice_input_on_device_unavailable, longForm);
                     break;
                 case SpeechRecognizer.ERROR_NO_MATCH:
                 case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:

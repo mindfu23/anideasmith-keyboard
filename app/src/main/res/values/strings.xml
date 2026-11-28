@@ -205,7 +205,7 @@
     <!-- Preferences item for enabling clipboard history -->
     <string name="enable_clipboard_history">Enable clipboard history</string>
     <!-- Description for enabling/disabling clipboard history mentioning that if disabled, clipboard content is pasted -->
-    <string name="enable_clipboard_history_summary">If disabled, clipboard key will paste clipboard content if any</string>
+    <string name="enable_clipboard_history_summary">Keeps a list of text you've copied. If disabled, clipboard key will only paste the most recent copied text</string>
     <!-- Preferences item for controlling clipboard history retention time -->
     <string name="clipboard_history_retention_time">History retention time</string>
     <!-- Preferences item for showing pinned clipboard items first -->
@@ -322,7 +322,7 @@
     <!-- Title of the setting to show TLD popup keys -->
     <string name="show_tld_popup_keys">Show TLD popup keys</string>
     <!-- Description of the setting to show TLD popup keys -->
-    <string name="show_tld_popup_keys_summary">Replace period key popups with top level domains when typing URLs and email addresses</string>
+    <string name="show_tld_popup_keys_summary">Show top level domains for URLs and email addresses</string>
     <!-- Names of the popup key classes -->
     <string name="popup_keys_number" tools:keep="@string/popup_keys_number">Number row</string>
     <string name="popup_keys_language" translatable="false" tools:keep="@string/popup_keys_language">@string/subtype_locale</string>
@@ -336,6 +336,7 @@
     <!-- Option to set the toolbar mode to show the toolbar keys only -->
     <string name="toolbar_mode_toolbar_keys" tools:keep="@string/toolbar_mode_toolbar_keys">Toolbar keys only</string>
     <!-- Option to set the toolbar mode to show the suggestions strip only -->
+
     <string name="toolbar_mode_suggestion_strip" tools:keep="@string/toolbar_mode_suggestion_strip">Suggestions only</string>
     <!-- Option to set the toolbar mode to hidden -->
     <string name="toolbar_mode_hidden" tools:keep="@string/toolbar_mode_hidden">Hidden</string>
@@ -388,11 +389,11 @@
     <!-- Title of the setting to show "..." as hints for more functionality on long-press -->
     <string name="show_popup_hints">Show functional hints</string>
     <!-- Description of the show_popup_hints setting -->
-    <string name="show_popup_hints_summary">Show hint if long-pressing a functional key opens a popup</string>
+    <string name="show_popup_hints_summary">Show hint when long-pressing a functional key</string>
     <!-- Option to remove popup keys that already exist on the base keyboard -->
-    <string name="remove_redundant_popups">Remove redundant popups</string>
+    <string name="remove_redundant_popups">Don't show redundant popups</string>
     <!-- Description of the remove_redundant_popups setting -->
-    <string name="remove_redundant_popups_summary">Suppress popup keys that are already present on the base layout</string>
+    <string name="remove_redundant_popups_summary">Don't show popup keys that are already in the base layout</string>
     <!-- Title of the setting enabling long press on space key to change IME -->
     <string name="prefs_long_press_keyboard_to_change_lang">Change input method with space key</string>
     <!-- Description of the settings to change IME indicating long press triggers change. -->
@@ -992,8 +993,9 @@ New dictionary:
     <!-- Switch to use dictation without leaving the keyboard, instead of switching to another voice input method -->
     <string name="use_inline_voice_input">Keep keyboard visible</string>
     <!-- Description for "use_inline_voice_input" option. -->
-    <string name="use_inline_voice_input_summary">Keep keyboard visible when using speech to text. For long-form dictation that keeps listening through pauses, add the long-form microphone key under Toolbar settings, or long-press the microphone key.</string>
-    <!-- Message shown when voice input cannot be started because microphone access was refused -->
+    <string name="use_inline_voice_input_summary">Keeps keyboard visible when dictating. </string>
+    <!-- clipped from previous above: /* For long-form dictation that keeps listening through pauses, add the long-form microphone key under Toolbar settings, or long-press the microphone key.-->
+    <!-- Message shown when voice input cannot be started because microphone access was refused */-->
     <string name="voice_input_no_permission">Microphone permission is required for built-in voice input</string>
     <!-- Message shown when no speech recognition service is available on the device -->
     <string name="voice_input_not_available">No speech recognition service available</string>
@@ -1027,19 +1029,19 @@ New dictionary:
     <!-- Switch for engine-supplied punctuation and capitalisation while dictating -->
     <string name="voice_input_auto_punctuation">Automatic punctuation</string>
     <!-- Description for "voice_input_auto_punctuation" option. -->
-    <string name="voice_input_auto_punctuation_summary">Let the speech recognition service add punctuation and capitalisation. This also switches the keyboard to \"Prefer on-device\". Google\'s engines honour it whichever is selected; others may not</string>
+    <string name="voice_input_auto_punctuation_summary">Speech service provides punctuation and capitalisation. Note this also switches the keyboard to \"Prefer on-device\". Google\'s engines honour this setting, others may not.</string>
     <!-- Switch for capitals coming only from punctuation and the dictionaries -->
     <string name="voice_input_sentence_caps">Capitalise only after punctuation</string>
     <!-- Description for "voice_input_sentence_caps" option. -->
-    <string name="voice_input_sentence_caps_summary">Undo capitals the speech recogniser adds at pauses. A word keeps its capital after a full stop, question mark, exclamation mark, new line or indent, and when the dictionaries know it only as a name</string>
+    <string name="voice_input_sentence_caps_summary">Restricts automatic capitalization to the start of a new sentence, or if the dictionaries know the word has capitals.</string>
     <!-- Switch for punctuation typed only where the user speaks its name -->
     <string name="voice_input_spoken_punctuation">Spoken punctuation only</string>
     <!-- Description for "voice_input_spoken_punctuation" option. -->
-    <string name="voice_input_spoken_punctuation_summary">Punctuate by saying \"comma\", \"period\", \"question mark\", \"exclamation point\", \"open quotes\", \"close quotes\", \"new line\", \"indent\", \"outdent\", \"smiley face\". Say \"literal word\" first to get the name instead of the mark. Nothing is added or capitalised on your behalf. Turns off automatic punctuation</string>
+    <string name="voice_input_spoken_punctuation_summary">User directly dictates punctuation. Toggles automatic punctuation off. Options include speaking \"comma\", \"period\", \"question mark\", \"exclamation point\", \"open quotes\", \"close quotes\", \"new line\", \"indent\", \"outdent\", \"smiley face\". Say \"literal word\" for the full text instead of the punctuation.</string>
     <!-- Switch to prefer speech recognition that runs on the device -->
-    <string name="voice_input_prefer_offline">Prefer on-device recognition</string>
+    <string name="voice_input_prefer_offline">On-device recognition</string>
     <!-- Description for "voice_input_prefer_offline" option. -->
-    <string name="voice_input_prefer_offline_summary">Recognise speech without a network connection, when a downloaded language is available. When off, speech may be sent to the engine\'s servers. Turning this off also turns off automatic punctuation</string>
+    <string name="voice_input_prefer_offline_summary">You can set on-device speech recognition. Note that using Auto mode turns off automatic punctuation.</string>
     <!-- Setting to choose which installed app performs speech recognition -->
     <string name="voice_input_service">Speech recognition service</string>
     <!-- List entry leaving the choice of speech recognition service to the system -->
@@ -1059,11 +1061,11 @@ New dictionary:
     <!-- Switch letting Tab and shift-Tab leave the plain microphone key's dictation running -->
     <string name="voice_input_short_form_keep_on_tab">Keep dictating through Tab</string>
     <!-- Description for "voice_input_short_form_keep_on_tab" option. -->
-    <string name="voice_input_short_form_keep_on_tab_summary">Tab and shift-Tab indent or outdent without stopping dictation. Tabbing out of a form field still stops it.</string>
+    <string name="voice_input_short_form_keep_on_tab_summary">Can Tab and Shift-Tab while dictating. Tabbing out of a form field still stops dictation.</string>
     <!-- Opens a list of keys that do not stop the plain microphone key's dictation -->
-    <string name="voice_input_short_form_ignored_keys">Other keys that don\'t stop dictation</string>
+    <string name="voice_input_short_form_ignored_keys">Short-form dictation ignore list</string>
     <!-- Shown under "voice_input_short_form_ignored_keys" when nothing is selected -->
-    <string name="voice_input_short_form_ignored_keys_none">None: any other key stops dictation</string>
+    <string name="voice_input_short_form_ignored_keys_none">Select keys that don\'t stop short-form dictation.</string>
     <!-- Key group in "voice_input_short_form_ignored_keys" -->
     <string name="voice_input_key_group_shift">Shift and caps lock</string>
     <!-- Key group in "voice_input_short_form_ignored_keys": ?123, ABC, emoji, clipboard, numpad, language -->
@@ -1083,7 +1085,7 @@ New dictionary:
     <!-- Switch for the speech service's start/stop sounds during long-form dictation -->
     <string name="voice_input_long_form_beeps">Listening beeps</string>
     <!-- Description for "voice_input_long_form_beeps" option. -->
-    <string name="voice_input_long_form_beeps_summary">Play the speech service\'s beep each time long-form dictation starts listening again after a pause. When off, notification sounds are muted while long-form dictation runs and restored when it stops.</string>
+    <string name="voice_input_long_form_beeps_summary">Mutes speech service notification sounds while long-form dictation runs, and unmutes them once it stops.</string>
     <!-- Section heading on the dictation screen: which recognition engine is used, and how -->
     <string name="settings_category_voice_recognition">Speech recognition</string>
     <!-- Section heading on the dictation screen: logging for diagnosing dictation problems -->

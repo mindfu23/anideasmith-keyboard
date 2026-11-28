@@ -37,10 +37,10 @@ Same licence as HeliBoard (GPL-3.0). All credit for the keyboard itself goes to 
 
 ---
 
-> ## AnIdeaSmith Keyboard — a fork of HeliBoard
+> ### Technical notes on this fork
 >
 > This is a personal fork of [HeliBorg/HeliBoard](https://github.com/HeliBorg/HeliBoard) by
-> [AnIdeaSmith](https://github.com/mindfu23). Everything below this notice is upstream's README.
+> [AnIdeaSmith](https://github.com/mindfu23).
 >
 > **What this fork adds:** dictation that keeps the keyboard on screen instead of handing the
 > screen to another voice input method. Speech recognition runs in the system's out-of-process

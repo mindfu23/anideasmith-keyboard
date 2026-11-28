@@ -43,6 +43,7 @@ fun <T: Any> ListPickerDialog(
     getItemName: (@Composable (T) -> String) = { it.toString() },
     confirmImmediately: Boolean = true,
     showRadioButtons: Boolean = true,
+    description: String? = null,
     onDefault: (() -> Unit)? = null,
     /** Disabled items are shown greyed out and cannot be picked; [getItemNote] can say why. */
     isItemEnabled: (T) -> Boolean = { true },
@@ -65,43 +66,47 @@ fun <T: Any> ListPickerDialog(
         modifier = modifier,
         title = title,
         content = {
-            CompositionLocalProvider(
-                LocalTextStyle provides MaterialTheme.typography.bodyLarge
-            ) {
-                LazyColumn(state = state) {
-                    items(items) { item ->
-                        val enabled = isItemEnabled(item)
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .clickable(enabled = enabled) {
-                                    if (confirmImmediately) {
-                                        onDismissRequest()
-                                        onItemSelected(item)
-                                    }
-                                    selected = item
-                                }
-                                .padding(horizontal = if (showRadioButtons) 8.dp else 16.dp)
-                                .heightIn(min = 40.dp)
-                        ) {
-                            if (showRadioButtons)
-                                RadioButton(
-                                    selected = selected == item,
-                                    enabled = enabled,
-                                    onClick = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (description != null)
+                    Text(description)
+                CompositionLocalProvider(
+                    LocalTextStyle provides MaterialTheme.typography.bodyLarge
+                ) {
+                    LazyColumn(state = state) {
+                        items(items) { item ->
+                            val enabled = isItemEnabled(item)
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .clickable(enabled = enabled) {
                                         if (confirmImmediately) {
                                             onDismissRequest()
                                             onItemSelected(item)
                                         }
                                         selected = item
                                     }
-                                )
-                            val note = getItemNote(item)
-                            Column(Modifier.weight(1f).alpha(if (enabled) 1f else 0.38f)) {
-                                Text(getItemName(item))
-                                if (note != null)
-                                    Text(note, style = MaterialTheme.typography.bodySmall)
+                                    .padding(horizontal = if (showRadioButtons) 8.dp else 16.dp)
+                                    .heightIn(min = 40.dp)
+                            ) {
+                                if (showRadioButtons)
+                                    RadioButton(
+                                        selected = selected == item,
+                                        enabled = enabled,
+                                        onClick = {
+                                            if (confirmImmediately) {
+                                                onDismissRequest()
+                                                onItemSelected(item)
+                                            }
+                                            selected = item
+                                        }
+                                    )
+                                val note = getItemNote(item)
+                                Column(Modifier.weight(1f).alpha(if (enabled) 1f else 0.38f)) {
+                                    Text(getItemName(item))
+                                    if (note != null)
+                                        Text(note, style = MaterialTheme.typography.bodySmall)
+                                }
                             }
                         }
                     }

@@ -22,6 +22,7 @@ fun <T: Any> ListPreference(
     onDefault: (() -> Unit)? = null,
     isItemEnabled: (Pair<String, T>) -> Boolean = { true },
     getItemNote: (Pair<String, T>) -> String? = { null },
+    description: String? = null,
     onChanged: (T) -> Unit = { }
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
@@ -44,7 +45,13 @@ fun <T: Any> ListPreference(
             selectedItem = selected,
             title = { Text(setting.title) },
             getItemName = { it.first },
-            onDefault = onDefault,
+            description = description,
+            onDefault = {
+                onDefault?.let {
+                    onChanged(default)
+                    it()
+                }
+            },
             isItemEnabled = isItemEnabled,
             getItemNote = getItemNote
         )

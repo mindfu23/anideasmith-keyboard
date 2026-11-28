@@ -45,17 +45,25 @@ class App : Application() {
         )
         runBlocking { jobs.joinAll() } // word should be finished before anything else is started
 
+        // LOCAL ONLY until offered upstream: uncritical work must not throw out of the coroutine. An
+        // exception reaching the default handler kills a Dispatchers.Default worker; under
+        // Robolectric (getPackageInfo throws NameNotFoundException there) every test leaked one,
+        // and once the shared pool ran dry the next test's joinAll above waited forever.
         scope.launch { // do some uncritical work in background for faster startup
-            SupportedEmojis.load(this@App)
-            ExpandableDictionaryUtils.initUpToDateDicts(this@App)
-            LayoutUtilsCustom.removeMissingLayouts(this@App)
-            val packageInfo = packageManager.getPackageInfo(packageName, 0)
-            @Suppress("DEPRECATION")
-            Log.i(
-                "startup", "Starting ${applicationInfo.processName} version ${packageInfo.versionName} (${
-                    packageInfo.versionCode
-                }) on Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})"
-            )
+            try {
+                SupportedEmojis.load(this@App)
+                ExpandableDictionaryUtils.initUpToDateDicts(this@App)
+                LayoutUtilsCustom.removeMissingLayouts(this@App)
+                val packageInfo = packageManager.getPackageInfo(packageName, 0)
+                @Suppress("DEPRECATION")
+                Log.i(
+                    "startup", "Starting ${applicationInfo.processName} version ${packageInfo.versionName} (${
+                        packageInfo.versionCode
+                    }) on Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})"
+                )
+            } catch (e: Exception) {
+                Log.w("startup", "background startup work failed", e)
+            }
         }
     }
 

@@ -27,6 +27,11 @@ class App : Application() {
         app = this
         val ctx: Context = this
         DebugFlags.init(this) // needed by several other inits, so do it first
+        // LOCAL ONLY until offered upstream: SubtypeSettings.init reaches Settings.isTablet (through
+        // SettingsSubtype's static init and LayoutType.default), so as a parallel job Settings.init
+        // raced it and could lose: NPE in <clinit>, "keeps stopping" on every start of an Android 16
+        // emulator (2026-11-28). Settings.init only stores the context and prefs, so first is free.
+        Settings.init(ctx)
 
         val scope = CoroutineScope(Dispatchers.Default)
         // other inits can be in parallel, except what depends on SubtypeSettings
@@ -37,7 +42,6 @@ class App : Application() {
                 checkVersionUpgrade(ctx)
             },
             scope.launch { FoldableUtils.init(ctx) },
-            scope.launch { Settings.init(ctx) },
             // upgrade toolbar on every debug apk start because we may work on adding a new toolbar key
             scope.launch { if (BuildConfig.DEBUG) upgradeToolbarPrefs(prefs()) },
             scope.launch { transferOldPinnedClips(ctx) }, // todo: remove in a few months, maybe end 2026

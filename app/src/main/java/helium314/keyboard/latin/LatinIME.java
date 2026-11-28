@@ -985,6 +985,18 @@ public class LatinIME extends InputMethodService implements
         }
         // the session goes on here: a restart of the same field, or one this cannot tell apart
         mVoiceField = field;
+        freezeForFieldRestart();
+    }
+
+    /**
+     * The app restarted the field under a running session. Messaging apps do it on Send, emptying
+     * the box: the words already streamed are gone with the message, and deleting by our record of
+     * them would be refused at best. Freeze them so the rest of the utterance is written as new
+     * words. The provisional mark comes off only if the field still ends with it, which a field
+     * restarted without a change does.
+     */
+    private void freezeForFieldRestart() {
+        freezeVoiceTextForUserInput(false);
     }
 
     /** End the session and forget what it wrote: the field it belonged to is no longer the one in front. */
@@ -1050,6 +1062,8 @@ public class LatinIME extends InputMethodService implements
         // the restart's own cursor reports are the app's, not the user moving the caret
         mVoiceInputLastWrite = SystemClock.uptimeMillis();
         showDictationUi();
+        // a hide is often a Send, and the field back is then an empty one
+        freezeForFieldRestart();
         final ArrayList<Pair<String, Boolean>> held = new ArrayList<>(mVoiceHeld);
         mVoiceHeld.clear();
         for (final Pair<String, Boolean> payload : held) streamVoiceText(payload.first, payload.second);
@@ -1286,13 +1300,20 @@ public class LatinIME extends InputMethodService implements
         // the dictation that produced them. Only a move we did not cause means the user or the app
         // went somewhere else, and dictating into that would put text where nobody is looking.
         if (mVoiceInputController != null && mVoiceInputController.isActive()
-                && !keepsTypingDuringDictation()
                 && VoiceSessionPolicy.INSTANCE.cursorMoveEndsDictation(
                         SystemClock.uptimeMillis() - mVoiceInputLastWrite)
                 && (oldSelStart != newSelStart || oldSelEnd != newSelEnd)
                 && !mInputLogic.mConnection.isBelatedExpectedUpdate(oldSelStart, newSelStart,
                         oldSelEnd, newSelEnd, composingSpanStart, composingSpanEnd)) {
-            cancelVoiceInput("external cursor move");
+            if (keepsTypingDuringDictation()) {
+                // Long form carries on wherever the user put the cursor, but what it already wrote
+                // is no longer in front of it. Until 2026-11-28 nothing happened here: the next
+                // partial found the field not ending with its words, and the rest of the utterance
+                // was appended at the tap with the session dropped to finals only.
+                freezeVoiceText();
+            } else {
+                cancelVoiceInput("external cursor move");
+            }
         }
         if (DebugFlags.DEBUG_ENABLED) {
             Log.i(TAG, "onUpdateSelection: oss=" + oldSelStart + ", ose=" + oldSelEnd
@@ -2092,8 +2113,8 @@ public class LatinIME extends InputMethodService implements
         // Everything the user has typed behind is off limits, so only the part of the utterance
         // dictated since then takes part in this. The engine keeps resending the whole utterance,
         // which is why the frozen part has to be subtracted rather than forgotten.
-        final String frozenBefore = mVoiceFrozen.toString();
-        final VoiceSessionPolicy.FrozenCover cover = frozenCover(fullText);
+        String frozenBefore = mVoiceFrozen.toString();
+        VoiceSessionPolicy.FrozenCover cover = frozenCover(fullText);
         String text = fullText.substring(cover.getEngineCovered());
         // after a dropped provisional mark, a mark here would land after the user's keystroke
         if (mVoiceFrozenEndDropped && cover.getAgrees() && cover.getFrozenUsed() == frozenBefore.length())
@@ -2110,8 +2131,10 @@ public class LatinIME extends InputMethodService implements
             mVoiceAtLineStart = VoiceSessionPolicy.INSTANCE.noSpaceWanted(
                     connection.getTextBeforeCursorFromField(1));
         }
-        if (mVoiceAtLineStart && text.startsWith(" ")) text = text.substring(1);
-        final String onScreen = mVoiceStreamed.toString();
+        // A mark there too: after a Send emptied the field mid-utterance, the engine's comma for the
+        // words that went with the message would open the next one.
+        if (mVoiceAtLineStart) text = VoiceSessionPolicy.INSTANCE.startOfLine(text);
+        String onScreen = mVoiceStreamed.toString();
         int agreed = VoiceSessionPolicy.INSTANCE.agreedPrefixLength(onScreen, text);
         // Not onScreen.length() - agreed: on a final, what lies past the engine's text is the next
         // utterance the partials have already streamed, not something to take back. See
@@ -2133,8 +2156,25 @@ public class LatinIME extends InputMethodService implements
                     onScreen.substring(Math.min(agreed, onScreen.length())),
                     stale + STALE_SEARCH_SLACK);
             if (inField < 0) {
-                Log.i(TAG, "not deleting: cannot find where our text ends in the field"
+                // The field changed under the utterance: the app sent or cleared the message, or the
+                // user moved the cursor. Appending past agreement here, as until 2026-11-28, kept the
+                // stale tail on screen AND wrote its revision after it -- "switch state. statement."
+                // -- and every later partial of the utterance did the same, a mark and a repeated
+                // word at a time. Instead what is on screen becomes frozen, never deleted or searched
+                // for, and only words the engine adds beyond it are written.
+                Log.i(TAG, "not deleting: cannot find where our text ends in the field; freezing it"
                         + dictationText("keeping", text.substring(0, agreed)));
+                freezeVoiceText();
+                frozenBefore = mVoiceFrozen.toString();
+                cover = frozenCover(fullText);
+                text = fullText.substring(cover.getEngineCovered());
+                // An emptied field (a sent message) is a line start: no leading space, and no mark
+                // revised onto the end of words that have already gone.
+                mVoiceAtLineStart = VoiceSessionPolicy.INSTANCE.noSpaceWanted(
+                        connection.getTextBeforeCursorFromField(1));
+                if (mVoiceAtLineStart) text = VoiceSessionPolicy.INSTANCE.startOfLine(text);
+                onScreen = "";
+                agreed = 0;
                 stale = 0;
             } else {
                 stale = inField;
@@ -2156,6 +2196,7 @@ public class LatinIME extends InputMethodService implements
             if (stale > 0) connection.deleteTextBeforeCursor(stale);
             if (!addition.isEmpty()) connection.commitText(addition, 1);
             connection.endBatchEdit();
+            forgetLastTypedWord();
         }
         // A spoken line break or indent is answered by the app with a bullet and an indent of its
         // own, put behind text this is still tracking -- the same thing a pressed Return does, and
@@ -2208,6 +2249,17 @@ public class LatinIME extends InputMethodService implements
             final CharSequence actual = connection.getTextBeforeCursorFromField(140);
             Log.i(TAG, "field now ends" + dictationText("actual", actual == null ? "<null>" : actual.toString()));
         }
+    }
+
+    /**
+     * Dictated text now stands between the cursor and the last word typed, so Backspace must not
+     * try to revert that word's autocorrection. It did: the revert deletes by the typed word's
+     * length, and found dictated text there -- a crash with debug mode on (2026-10-27, "we thought
+     * we were reverting "that", but before the cursor we found " app"") and, with it off, dictated
+     * characters silently swapped for the typed word.
+     */
+    private void forgetLastTypedWord() {
+        mInputLogic.mLastComposedWord = LastComposedWord.NOT_A_COMPOSED_WORD;
     }
 
     /** Whether a dictation session is running, whatever the recognizer is doing this instant. */

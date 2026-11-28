@@ -369,6 +369,14 @@ internal object VoiceSessionPolicy {
      */
     fun dropLeadingMarks(text: String) = text.dropWhile { it in SENTENCE_MARKS }
 
+    /**
+     * [text] as the first thing on a line: what is left of an utterance after the field was emptied
+     * under it (a sent message) or the cursor moved to a line start. Its leading space would indent
+     * the line, and a mark there belongs to words that are no longer in front of it. Spaces only: a
+     * spoken "new line" or "indent" at the start is meant.
+     */
+    fun startOfLine(text: String) = dropLeadingMarks(text.trimStart(' ')).trimStart(' ')
+
     /** Only punctuation that ends or divides a clause: an apostrophe resumes a word ("other" + "'s"). */
     private const val SENTENCE_MARKS = ".?!,;:"
 

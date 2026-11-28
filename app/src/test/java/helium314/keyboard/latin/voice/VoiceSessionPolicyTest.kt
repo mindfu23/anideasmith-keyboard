@@ -635,6 +635,22 @@ class VoiceSessionPolicyTest {
         return if (cover.agrees && cover.frozenUsed == frozenWithoutMark.length) VoiceSessionPolicy.dropLeadingMarks(text) else text
     }
 
+    @Test fun startOfLineDropsTheSpaceAndAStrayMarkButNotALineBreak() {
+        assertEquals("how are you.", VoiceSessionPolicy.startOfLine(", how are you."))
+        assertEquals("Okay.", VoiceSessionPolicy.startOfLine(" Okay."))
+        assertEquals("", VoiceSessionPolicy.startOfLine(" ."))
+        assertEquals("\nnext", VoiceSessionPolicy.startOfLine("\nnext"))
+        assertEquals("'s methods.", VoiceSessionPolicy.startOfLine("'s methods."))
+    }
+
+    @Test fun aMessageSentMidUtteranceLeavesOnlyTheNewWordsForTheNextOne() {
+        // the words streamed so far went with the message; the field is empty when the engine goes on
+        val frozen = " Hello there."
+        val engine = " Hello there, how are you."
+        val cover = VoiceSessionPolicy.frozenCover(frozen, engine)
+        assertEquals("how are you.", VoiceSessionPolicy.startOfLine(engine.substring(cover.engineCovered)))
+    }
+
     @Test fun aSentenceThatGoesOnAfterTheKeyHasNoStrayMark() {
         // captured: "calcul." frozen by a typed letter, then "ations based on."
         assertEquals("ations based on.", resumedAfterDrop(" which does some simple calcul", " which does some simple calculations based on."))

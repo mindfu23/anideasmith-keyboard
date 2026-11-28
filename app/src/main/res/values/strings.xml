@@ -1112,9 +1112,9 @@ New dictionary:
     <!-- Key group in "voice_input_short_form_ignored_keys" -->
     <string name="voice_input_key_group_punctuation">Punctuation and symbols</string>
     <!-- Switch for the speech service's start/stop sounds during long-form dictation -->
-    <string name="voice_input_long_form_beeps">Listening beeps</string>
+    <string name="voice_input_long_form_beeps">Hear listening beeps</string>
     <!-- Description for "voice_input_long_form_beeps" option. -->
-    <string name="voice_input_long_form_beeps_summary">Mutes speech service notification sounds while long-form dictation is running.</string>
+    <string name="voice_input_long_form_beeps_summary">Unmutes speech service notification sounds while long-form dictation is running.</string>
     <!-- Section heading on the dictation screen: which recognition engine is used, and how -->
     <string name="settings_category_voice_recognition">Speech recognition</string>
     <!-- Section heading on the dictation screen: logging for diagnosing dictation problems -->

@@ -1391,7 +1391,7 @@ public class LatinIME extends InputMethodService implements
         final SettingsValues currentSettings = mSettings.getCurrent();
         if (tryShowClipboardSuggestion()) {
             // clipboard suggestion has been set
-            if (hasSuggestionStripView() && currentSettings.mAutoHideToolbar)
+            if (hasSuggestionStripView() && currentSettings.mAutoHideToolbarForExternalSuggestions)
                 mSuggestionStripView.setToolbarVisibility(false);
             return;
         }
